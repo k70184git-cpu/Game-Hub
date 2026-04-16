@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Winner</title>
+  <style>
+    body {
+      background: linear-gradient(to right, #00c6ff, #0072ff);
+      color: white;
+      text-align: center;
+      font-family: 'Arial', sans-serif;
+      padding-top: 100px;
+    }
+    .winner-box {
+      background: rgba(0, 0, 0, 0.4);
+      padding: 40px;
+      border-radius: 20px;
+      display:inline-block;
+    }
+    h1 {
+      font-size: 50px;
+      margin-bottom: 20px;
+    }
+    p {
+      font-size: 24px;
+    }
+    button {
+      margin-top: 30px;
+      padding: 10px 20px;
+      font-size: 18px;
+      background: white;
+      color: #0072ff;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="winner-box">
+    <h1 id="winner-text">Loading...</h1>
+    <p>Thanks for playing!</p>
+    <button onclick="playAgain()">Play Again</button>
+  </div>
+
+  <script>
+    const winner = localStorage.getItem("winner") || "NO result";
+    document.getElementById("winner-text").innerText =winner;
+    function playAgain() {
+      localStorage.clear();
+      window.location.href = "first.html";
+    }
+  </script>
+</body>
+</html>

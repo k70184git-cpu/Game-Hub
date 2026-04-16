@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flip Card Game ! </title>
+    <style>
+        body{
+            font-family: sans-serif;
+            background:#222;
+            color:white;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+        }
+        h1{
+            margin-bottom: 20px;
+        }
+        .game-board{
+            display: grid;
+            grid-template-columns: repeat(4,100px);
+            gap:15px;
+            justify-content: center;
+            margin:auto;
+        }
+
+        .card{
+            width: 100px;
+            height: 100px;
+            background: #444;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size:40px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .card.flipped{
+            background: #fff;
+            color:#222;
+        }
+
+        .card.matched{
+            background: #0f0;
+            color:#000;
+            cursor:default;
+        }
+
+        .back{
+            box-sizing: border-box;
+    height:35px;
+    width:80px;
+    border:1px solid rgb(73, 35, 35);
+    background-color: rgb(240, 235, 235);
+    border-radius: 5px;
+    margin-top:25px;
+    display:inline-block;
+    padding-top: 7px;
+    padding-right: 5px;
+    text-decoration:none;
+    color:#667eea;
+    font-size:14px;
+}
+
+.back:hover{
+    background-color: rgb(50, 158, 147);
+    color:white;
+
+}
+
+
+
+    </style>
+</head>
+<body>
+
+    <!-- Flip Card Game -->
+     <h1>Memory Game ! </h1>
+     <div class="game-board" id="game-board"></div>
+
+     <a href="../GameHub.html" class="back">⬅ Back</a>
+    
+
+    <script>
+        // Array for emoji pairs (6 x 2 )= 12 cards 
+        const emojis = ['🍎','🍌','🍇','🍓','🍋‍🟩','🍉'];
+        let cardsArray = [...emojis,...emojis]; // duplicate for pairs 
+
+        // 2. shuffle the cards randomly 
+        cardsArray.sort(()=>0.5 - Math.random());
+
+        // 3. Reference to game board 
+        const board = 
+        document.getElementById('game-board');
+
+        // 4. Game state variables 
+        let firstCard = null;
+        let secondCard = null;
+        let lockBoard = false;
+
+        // 5. Create cards dynamically 
+        cardsArray.forEach((emoji)=>{
+            const card =  document.createElement('div');
+            card.classList.add('card');
+            card.dataset.emoji = emoji; // save emoji in dataset 
+
+            card.innerText=''; // initially empty
+
+            // 6. Add click event listener
+            card.addEventListener('click',()=>{
+                if(lockBoard || card.classList.contains('flipped') || card.classList.contains('matched'))
+                return;
+
+                card.classList.add('flipped');
+                card.innerText=emoji;
+
+                // 7. Logic for the first and second card 
+                if(!firstCard){
+                    firstCard = card;
+
+                }else{
+                    secondCard = card;
+                    lockBoard = true;
+
+                    //  8. Check Match 
+                    if(firstCard.dataset.emoji === secondCard.dataset.emoji){
+                        firstCard.classList.add('matched');
+                        secondCard.classList.add('matched');
+                        resetTurn();
+                    }else{
+                        // 9. No Match - flip back after delay 
+                        setTimeout(()=> {
+                            firstCard.classList.remove('flipped');
+
+                            secondCard.classList.remove('flipped');
+                            firstCard.innerText='';
+                            secondCard.innerText='';
+                            resetTurn();
+                        },1000);
+                    }
+                }
+            });
+            // 10. Add card to board 
+            board.appendChild(card);
+        });
+        
+        // 11. Reset cards and unlock board 
+        function resetTurn(){
+            [firstCard,secondCard] = [null,null];
+            lockBoard = false;
+        }
+
+    </script>
+</body>
+</html>

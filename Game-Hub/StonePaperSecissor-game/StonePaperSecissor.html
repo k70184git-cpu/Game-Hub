@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rock Paper Scissors </title>
+    <style>
+        *{
+    margin:0;
+    padding: 0;
+    background-color: aqua;
+    text-align: center;
+}
+h1{
+    background-color:rgb(5, 1, 0);
+    color:rgb(253, 248, 248);
+    height:5rem;
+    line-height:5rem;
+
+}
+
+.choice{
+    height:100px;
+    width:100px;
+    border:3px solid black;
+    border-radius: 50%;
+    margin:3px;
+}
+
+.choice:hover{
+   background-color:yellow;
+   border:3px solid rgb(9, 9, 9);
+   cursor: pointer;
+}
+
+.emoji{
+    height: 100px;
+    width:100px;
+    background-color: transparent;
+    
+}
+
+.choices{
+     display: flex;
+     justify-content: center;
+     align-items: center;
+     gap:3rem;
+     margin-top:3rem;
+}
+
+.score-board{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap:3.8rem;
+    margin-top:1rem;
+    font-size: 2rem;
+
+}
+
+#user-score,#comp-score{
+    font-size:3.5rem;
+}
+
+.msg-container{
+    margin-top:1rem;
+    display:flex;
+    justify-content: center;
+    align-items: center;
+   
+}
+
+#msg{
+    height:auto;
+    width:300px;
+    background-color: rgb(14, 14, 14);
+    color:white;
+    border:2.2px solid rgb(253, 251, 251);
+    font-size:2rem;
+    border-radius:9px;
+    padding-bottom:5px;
+}
+
+button a{
+    border:white;
+    text-decoration: none;
+    color:white;
+    background-color: rgb(40, 36, 36);
+}
+
+button{
+    height: 28px;
+    width: 65px;
+    border-radius: 7px;
+    margin-top: 20px;
+    background-color: rgb(40, 36, 36);
+   
+}a:hover{
+    color:aqua;
+}
+
+
+    </style>
+
+</head>
+
+    <H1> Rock Paper Scissors </H1>
+    <div class="choices">
+
+        <div id="rock" class="choice">
+            <p  class="emoji"style="font-size: 70px ;">🪨</p>
+        </div>
+       
+
+        <div id="paper" class="choice">
+            <p  class="emoji"style="font-size: 70px ;">📄</p>
+        </div>
+
+        <div id="scissors" class="choice">
+            <p  class="emoji" style="font-size: 70px ;">✂️</p>
+        </div>
+
+</div>
+
+<button><a href="../GameHub.html">back</a></button>
+
+  
+    <div class="score-board">
+        <div class="score">
+            <p id="user-score">0</p>
+            <p>you</p>
+        </div>
+
+        <div class="score">
+            <p id="comp-score">0</p>
+            <p>comp</p>
+        </div>
+    </div>
+
+
+
+    <div class="msg-container">
+        <p id="msg">play your move ! </p>
+    </div>
+
+   
+    <script>
+        
+let userscore = 0;
+let compscore = 0;
+
+const choices = document.querySelectorAll(".choice");
+
+const msg = document.getElementById("msg");
+const userpara = document.getElementById("user-score");
+const comppara = document.getElementById("comp-score");
+
+
+
+
+// function to generate computer choice 
+const genCompChoice = () => {
+    const options = ["rock","paper","scissors"];
+    const randIdx = Math.floor(Math.random() * 3);
+    return options[randIdx];
+};
+
+
+//draw game functon  :
+const drawGame=()=>{
+     msg.innerText="Draw !";
+    console.log("game was draw : ");
+    msg.style.backgroundColor= "rgb(14, 14, 14)";
+};
+
+//show-winner 
+const showWinner=(userwin,userchoice,compChoice)=>{
+    if(userwin){
+        userscore++;
+        userpara.innerText=userscore;
+        console.log("You Win ! ");
+        msg.innerText=`You Win ! your ${userchoice} beats ${compChoice}`;// Check this .............................!
+        msg.style.backgroundColor="green";
+    }else {
+        compscore++;
+        comppara.innerText=compscore;
+        console.log("You Lose ! ");
+        msg.innerText=`You Lose ! ${compChoice} beats your ${userchoice}` ;// check this ...........................!
+         msg.style.backgroundColor="red";
+    }
+
+    // code for new html page 
+    if(userscore+compscore === 10 ){
+        const finalWinner = userscore>compscore ? "You Won ! " : (userscore<compscore ? "Computer Won ! ": "It's a Tie ");
+        localStorage.setItem("winner",finalWinner);
+        window.location.href="winner.html";
+        return;
+    }
+};
+
+
+// function for main game where we will compare user choice and compChoice : 
+const playGame=(userchoice) =>{
+    console.log("choice was clicked ",userchoice);
+    const compChoice = genCompChoice();
+    console.log("comp choice : ",compChoice);
+
+      //draw game :
+    if(userchoice === compChoice){ 
+         drawGame(); 
+    }else {
+        let userwin = null;
+        if(userchoice === "rock"){
+            // scissors , paper 
+            userwin = compChoice === "scissors" ? true: false;   
+        }
+        else if ( userchoice === "scissors"){
+            // rock , paper 
+            userwin = compChoice === "paper" ? true : false;
+        }else {
+            // scissous , rock 
+            userwin = compChoice === "rock" ? true : false;
+        }
+        showWinner(userwin,userchoice,compChoice);
+    }
+    
+};
+
+
+choices.forEach((choice)=>{
+    choice.addEventListener("click",()=>{
+        const userchoice = choice.getAttribute("id");
+        playGame(userchoice);
+    });
+});
+
+
+    </script>
+</body>
+</html>

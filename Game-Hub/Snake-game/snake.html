@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Snake game ! </title>
+    <style>
+        *{
+            padding: 0;
+            margin: 0;
+        }
+        .body{
+            background-image: url("green-snake-game-character-bqvxt2p5oibadgqn (1).jpg");
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-position: center;
+            height:100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+        }
+
+        #board{
+            background:linear-gradient(rgb(103, 228, 103),rgb(208, 208, 73));
+            width:90vmin;
+            height: 90vmin;
+            margin-left:200px;
+            border:2px solid black;
+            display: grid;
+            grid-template-columns: repeat(18,1fr);
+            grid-template-rows: repeat(18,1fr);
+        }
+
+        .head{
+            background-color: purple;
+        }
+        .snake{
+            background-color: red;
+        }
+
+        .food{
+            background-color:yellow;
+        }
+        #score-div{
+            display: flex;
+            font-size: 20px;
+            margin-top:20px;
+        }
+        #score-div2{
+            display: flex;
+            font-size: 20px;
+            margin-bottom:10px;
+        }
+
+        .scoreDiv{
+            height: 150px;
+            width: 150px;
+            display: grid;
+            margin-bottom:310px;
+            margin-right:120px;
+            margin-left:60px;
+            margin-top:30px;
+        }
+
+        #Back{
+            height:30px;
+            width:100px;
+            margin-top:20px;
+            border-radius: 4px;
+            font-size: 20px;
+            background-color: limegreen;
+            color:white;
+            
+        }
+        #Back a{
+            text-decoration: none;
+            color:rgb(11, 11, 11);
+        }
+        #Back a:hover{
+            color:rgb(250, 247, 247);
+        }
+        
+</style>
+</head>
+<body>
+    
+    <div class="body">
+        <div id="board"></div>
+        <div class="scoreDiv">
+        <div id="score-div">Score :<p id="score"></p></div>
+        <div id="score-div2">High-Score :<p id="high-score"></p></div>
+        <button id="Back"><a href="../GameHub.html.html">Back</a></button>
+       </div>
+    </div>
+
+    <script>
+        // Game constans and  Variables !
+        let inputDir = {x:0,y:0};
+        const foodSound = new Audio('mixkit-winning-a-coin-video-game-2069.wav');
+        const gameOverSound = new Audio('mixkit-player-losing-or-failing-2042.wav');
+        const moveSound = new Audio('mixkit-unlock-game-notification-253.wav');
+        const musicSound = new Audio('Snake III JAVA game theme song(MP3_160K).mp3');
+        let speed = 5;
+        let score = 0;
+        let lastPaintTime = 0;
+        let snakeArr = [{x:13,y:15}];
+        let food = {x:6,y:4};
+        let gameScore = document.getElementById("score");
+        let highScore = document.getElementById("high-score");
+
+        // Game functions !
+        function main(ctime){
+            window.requestAnimationFrame(main);
+            if((ctime - lastPaintTime)/1000 < 1/speed)
+        {
+            return ;
+        }
+        lastPaintTime = ctime;
+        gameEngine();
+    }
+
+    // function to check if the snake is collide 
+    function isCollide(sarr){
+        // if you bump on your self ! 
+        for(i=1;i< snakeArr.length;i++){
+            if(sarr[i].x === sarr[0].x && sarr[i].y === sarr[0].y){
+                gameOverSound.play();
+                gameScore.textContent="0";
+                score = 0;
+                return true;
+            }
+        }
+        // if you bump into the wall ! 
+            if(sarr[0].x >= 18 || sarr[0].x <= 0  || sarr[0].y >= 18 || sarr[0].y <= 0 ){
+                gameOverSound.play();
+                gameScore.textContent="0";
+                score=0;
+                
+                return true;
+            }
+        
+    }
+
+    function gameEngine(){
+        // part 1 : updating the snake array 
+
+        if(isCollide(snakeArr)){
+            musicSound.pause();
+            inputDir = {x:0,y:0};
+            alert("game over press any key !");
+            snakeArr =[{x:13,y:15}];
+            food = {x:6,y:4};
+            musicSound.play();
+            score = 0;
+
+        }
+
+        // if you have eaten the food then increment the snake and rerrange the food ! 
+         if(snakeArr[0].x === food.x && snakeArr[0].y === food.y){
+            foodSound.play();
+            gameScore.textContent=score++;
+            // incresing highScore when the score is greater than highScore ! 
+            if(gameScore.textContent >= highScore.textContent){
+                highScore.textContent=gameScore.textContent;
+            }if(gameScore.textContent >= 9 ){
+                highScore.textContent=gameScore.textContent;
+            }
+
+            snakeArr.unshift({x:snakeArr[0].x + inputDir.x,y:snakeArr[0].y + inputDir.y});
+            let a = 2;
+            let b = 16;
+            food = {x:Math.round(a+(b-a)*Math.random()),y:Math.round(a+(b-a)*Math.random())}
+         }
+
+         // Moving the snake ! 
+         for(let i = snakeArr.length - 2; i>=0;i--){
+            snakeArr[i+1] = {...snakeArr[i]};
+         }
+
+         snakeArr[0].x += inputDir.x;
+         snakeArr[0].y += inputDir.y;
+
+        // Part 2 : display the food and snake 
+        //Display the Snake 
+        board.innerHTML = "";
+        snakeArr.forEach((e,index)=>{
+             snakeElement= document.createElement('div');
+             snakeElement.style.gridRowStart = e.y;
+             snakeElement.style.gridColumnStart = e.x;
+             if(index === 0 ){
+                snakeElement.classList.add("head");
+             }else{
+                snakeElement.classList.add("snake");
+             }
+             board.appendChild(snakeElement);
+        });
+        // Display the food 
+             foodElement= document.createElement('div');
+             foodElement.style.gridRowStart = food.y;
+             foodElement.style.gridColumnStart = food.x;
+             foodElement.classList.add("food");
+             board.appendChild(foodElement);
+         
+    }
+
+        // Main Game Logic ! 
+        window.requestAnimationFrame(main);
+        window.addEventListener('keydown',e=>{
+            inputDir = { x:0 ,y:-1} // start the game 
+            moveSound.play();
+            musicSound.play();
+            switch(e.key){
+                    case "ArrowUp":
+                        inputDir.x=0;
+                        inputDir.y=-1;
+                    break;
+
+                     case "ArrowDown":
+                     inputDir.x=0;
+                     inputDir.y=1;
+                    break;
+
+                     case "ArrowLeft":
+                     inputDir.x=-1;
+                     inputDir.y=0;
+                    break;
+
+                     case "ArrowRight":
+                     inputDir.x=1;
+                     inputDir.y=0;
+                    
+                    break;
+
+                    default:
+                        break;
+            }
+        });
+
+
+    </script>
+</body>
+</html>
